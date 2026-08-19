@@ -1,0 +1,5 @@
+# binario compilado
+nettop
+
+# logs y temporales
+*.log

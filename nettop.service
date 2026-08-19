@@ -1,0 +1,19 @@
+[Unit]
+Description=nettop - monitor de red local (nmap + tshark)
+Documentation=http://localhost:8090
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cosmin
+Group=cosmin
+WorkingDirectory=/home/cosmin/Desktop/nettop
+ExecStart=/home/cosmin/Desktop/nettop/nettop -addr :8090
+Restart=on-failure
+RestartSec=5
+Environment=HOME=/home/cosmin
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/home/cosmin/.local/bin
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nettop · monitor de red</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">◉</span>
+    <span class="title">nettop</span>
+    <span class="subtitle">monitor de red local</span>
+  </div>
+  <div class="statusbar" id="statusbar">
+    <span class="chip" id="chip-iface">…</span>
+    <span class="chip" id="chip-subnet">…</span>
+    <span class="chip" id="chip-nmap">nmap ?</span>
+    <span class="chip" id="chip-tshark">tshark ?</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="devices">Dispositivos</button>
+  <button class="tab" data-tab="traffic">Tráfico</button>
+  <button class="tab" data-tab="neighbors">Vecinos (ARP)</button>
+  <button class="tab" data-tab="connections">Conexiones</button>
+  <button class="tab" data-tab="interfaces">Interfaces</button>
+</nav>
+
+<main>
+  <!-- DISPOSITIVOS -->
+  <section id="tab-devices" class="panel active">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="btn primary" id="btn-scan-full">Escanear (puertos + servicios)</button>
+        <button class="btn" id="btn-scan-quick">Descubrimiento rápido</button>
+      </div>
+      <div class="toolbar-right" id="scan-status">sin escaneo</div>
+    </div>
+    <div id="devices-body" class="body"></div>
+  </section>
+
+  <!-- TRÁFICO -->
+  <section id="tab-traffic" class="panel">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <button class="btn primary" id="btn-capture">▶ Capturar tráfico</button>
+        <select id="cap-iface" class="select"></select>
+        <select id="cap-duration" class="select">
+          <option value="10">10 s</option>
+          <option value="15" selected>15 s</option>
+          <option value="30">30 s</option>
+          <option value="60">60 s</option>
+        </select>
+      </div>
+      <div class="toolbar-right" id="capture-status">listo</div>
+    </div>
+    <div class="capture-note">Muestra consultas DNS, dominios TLS (SNI) y peticiones HTTP de <b>tu propio equipo</b> en la interfaz seleccionada. El tráfico de otros dispositivos está cifrado (WPA2).</div>
+    <div id="domains-wrap" class="hidden">
+      <h3 class="section-title">Dominios detectados</h3>
+      <div id="domains-body" class="domains"></div>
+    </div>
+    <h3 class="section-title">Eventos</h3>
+    <div id="traffic-body" class="body"></div>
+  </section>
+
+  <!-- VECINOS -->
+  <section id="tab-neighbors" class="panel">
+    <div class="toolbar">
+      <div class="toolbar-left"><button class="btn" id="btn-refresh-neighbors">Actualizar</button></div>
+      <div class="toolbar-right">dispositivos vistos recientemente</div>
+    </div>
+    <div id="neighbors-body" class="body"></div>
+  </section>
+
+  <!-- CONEXIONES -->
+  <section id="tab-connections" class="panel">
+    <div class="toolbar">
+      <div class="toolbar-left"><button class="btn" id="btn-refresh-connections">Actualizar</button></div>
+      <div class="toolbar-right">conexiones activas de este equipo</div>
+    </div>
+    <div id="connections-body" class="body"></div>
+  </section>
+
+  <!-- INTERFACES -->
+  <section id="tab-interfaces" class="panel">
+    <div class="toolbar">
+      <div class="toolbar-left"><button class="btn" id="btn-refresh-stats">Actualizar</button></div>
+      <div class="toolbar-right">contadores de tráfico</div>
+    </div>
+    <div id="stats-body" class="body"></div>
+  </section>
+</main>
+
+<footer>
+  <span>nettop · Go + nmap + tshark · sin root para escaneo, captura con capacidades dumpcap</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
