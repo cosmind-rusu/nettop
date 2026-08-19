@@ -50,7 +50,6 @@ async function loadStatus() {
     if (!s.can_capture) {
       $("capture-status").textContent = "⚠ captura sin permisos (falta setcap)";
     }
-    // interfaces
     const stats = await api("/api/stats");
     const sel = $("cap-iface");
     const cur = sel.value;
@@ -103,19 +102,18 @@ function renderDevices(hosts) {
   }
   $("devices-body").innerHTML = hosts.map((h) => {
     const ports = (h.ports || []).map((p) =>
-      '<span class="port">' + p.port + "/" + p.protocol + ' <span class="svc">' + esc(p.service) + "</span>" +
-      (p.product ? ' <span class="prod">' + esc(p.product + (p.version ? " " + p.version : "")) + "</span>" : "") + "</span>"
+      '<span class="port">' + p.port + "/" + p.protocol + " <em>" + esc(p.service) + "</em></span>"
     ).join("");
+    const label = h.vendor || h.hostname || "—";
     return (
-      '<div class="card">' +
-      '<div class="card-row">' +
-      '<span class="state ' + (h.state === "up" ? "up" : "down") + '">' + esc(h.state || "?") + "</span>" +
+      '<div class="tile device">' +
+      '<div class="tile-top">' +
       '<span class="ip">' + esc(h.ip) + "</span>" +
-      (h.hostname ? '<span class="hostname">' + esc(h.hostname) + "</span>" : "") +
-      (h.mac ? '<span class="mac">' + esc(h.mac) + "</span>" : "") +
-      (h.vendor ? '<span class="vendor">' + esc(h.vendor) + "</span>" : "") +
+      '<span class="status ' + (h.state === "up" ? "up" : "down") + '">' + esc(h.state || "?") + "</span>" +
       "</div>" +
+      '<div class="vendor">' + esc(label) + "</div>" +
       (ports ? '<div class="ports">' + ports + "</div>" : "") +
+      (h.mac ? '<div class="mac">' + esc(h.mac) + "</div>" : "") +
       "</div>"
     );
   }).join("");
@@ -160,8 +158,11 @@ function renderDomains(domains) {
   }
   $("domains-wrap").classList.remove("hidden");
   $("domains-body").innerHTML = domains.map((d) =>
-    '<span class="domain"><span class="badge ' + d.kind + '">' + d.kind + "</span> " + esc(d.host) +
-    '<span class="count">×' + d.count + "</span></span>"
+    '<div class="tile domain">' +
+    '<div class="tile-top"><span class="badge ' + d.kind + '">' + d.kind + "</span>" +
+    '<span class="count">×' + d.count + "</span></div>" +
+    '<span class="host">' + esc(d.host) + "</span>" +
+    "</div>"
   ).join("");
 }
 
@@ -173,12 +174,11 @@ function renderEvents(events) {
   const filtered = events.filter((e) => e.kind === "dns" || e.kind === "tls" || e.kind === "http");
   const list = filtered.length ? filtered : events;
   $("traffic-body").innerHTML = list.slice(0, 400).map((e) =>
-    '<div class="ev">' +
-    '<span class="badge ' + e.kind + '">' + e.kind + "</span>" +
+    '<div class="tile ev">' +
+    '<div class="tile-top"><span class="badge ' + e.kind + '">' + e.kind + "</span>" +
+    '<span class="time">' + fmtTime(e.time) + "</span></div>" +
     '<span class="host">' + esc(e.host || e.dst) + "</span>" +
-    '<span class="detail">' + esc(e.detail) + "</span>" +
     '<span class="dir">' + esc(e.src || "?") + " → " + esc(e.dst || "?") + "</span>" +
-    '<span class="time">' + fmtTime(e.time) + "</span>" +
     "</div>"
   ).join("");
 }
@@ -191,12 +191,14 @@ async function loadNeighbors() {
     $("neighbors-body").innerHTML = '<div class="empty">Tabla ARP vacía.</div>';
     return;
   }
-  $("neighbors-body").innerHTML =
-    '<div class="tablewrap"><table><thead><tr><th>IP</th><th>MAC</th><th>Fabricante</th><th>Estado</th></tr></thead><tbody>' +
-    n.map((x) =>
-      "<tr><td>" + esc(x.ip) + "</td><td>" + esc(x.mac) + "</td><td>" + esc(x.vendor) + "</td><td>" + esc(x.state) + "</td></tr>"
-    ).join("") +
-    "</tbody></table></div>";
+  $("neighbors-body").innerHTML = n.map((x) =>
+    '<div class="tile neighbor">' +
+    '<div class="tile-top"><span class="ip">' + esc(x.ip) + "</span>" +
+    '<span class="status">' + esc(x.state) + "</span></div>" +
+    (x.vendor ? '<div class="vendor">' + esc(x.vendor) + "</div>" : "") +
+    (x.mac ? '<div class="mac">' + esc(x.mac) + "</div>" : "") +
+    "</div>"
+  ).join("");
 }
 
 // ---------- connections ----------
@@ -224,12 +226,16 @@ async function loadStats() {
     $("stats-body").innerHTML = '<div class="empty">Sin datos.</div>';
     return;
   }
-  $("stats-body").innerHTML =
-    '<div class="tablewrap"><table><thead><tr><th>Interfaz</th><th>RX bytes</th><th>TX bytes</th><th>RX paquetes</th><th>TX paquetes</th></tr></thead><tbody>' +
-    s.filter((x) => x.name !== "lo").map((x) =>
-      "<tr><td>" + esc(x.name) + "</td><td class='down'>" + fmtBytes(x.rx_bytes) + "</td><td class='up'>" + fmtBytes(x.tx_bytes) + "</td><td>" + x.rx_pkts.toLocaleString() + "</td><td>" + x.tx_pkts.toLocaleString() + "</td></tr>"
-    ).join("") +
-    "</tbody></table></div>";
+  $("stats-body").innerHTML = s.filter((x) => x.name !== "lo").map((x) =>
+    '<div class="tile stat">' +
+    '<div class="stat-label">' + esc(x.name) + "</div>" +
+    '<div class="stat-row">' +
+    '<div><div class="stat-arrow down">▼ RX</div><div class="stat-value down">' + fmtBytes(x.rx_bytes) + "</div></div>" +
+    '<div><div class="stat-arrow up">▲ TX</div><div class="stat-value up">' + fmtBytes(x.tx_bytes) + "</div></div>" +
+    "</div>" +
+    '<div class="stat-sub">' + x.rx_pkts.toLocaleString() + " / " + x.tx_pkts.toLocaleString() + " paquetes</div>" +
+    "</div>"
+  ).join("");
 }
 
 // ---------- init ----------
